@@ -1,0 +1,51 @@
+import random
+
+random.seed(10)
+
+# cumulative table 
+gaps = [0, 1, 2, 3]
+gap_cdf = [0.15, 0.40, 0.65, 1.00]
+
+types = ["account", "cash"]
+type_cdf = [0.30, 1.00]
+
+
+# Choose a value using the cumulative
+def pick(values, cdf, r):
+    for i in range(len(values)):
+        if r < cdf[i]:
+            return values[i]
+    return values[-1]
+
+
+class Customer:
+    def __init__(self, number, gap, arrival, service, r1, r2):
+        self.number = number
+        self.gap = gap          
+        self.arrival = arrival  
+        self.service = service  
+        self.r1 = r1    # Random number used to choose gap            
+        self.r2 = r2    # Random number used to choose service type      
+
+# Creates customers with random arrival time and service type
+def make_customers(n):
+    customers = []
+    clock = 0
+
+    for i in range(1, n + 1):
+        r1 = random.random()
+        gap = pick(gaps, gap_cdf, r1)
+        clock = clock + gap
+
+        r2 = random.random()
+        service = pick(types, type_cdf, r2)
+
+        customers.append(Customer(i, gap, clock, service, r1, r2))
+
+    return customers
+
+
+# calendar table for 10 customer
+print("No  r1    gap  arrival  r2    service")
+for c in make_customers(10):
+    print(c.number, round(c.r1, 2), c.gap, c.arrival, round(c.r2, 2), c.service)

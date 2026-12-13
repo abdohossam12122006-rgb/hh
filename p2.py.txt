@@ -1,0 +1,50 @@
+import random
+
+random.seed(20)
+
+# Demand and its cumulative prob table 
+demands = [0, 1, 2, 3]
+demand_cdf = [0.20, 0.54, 0.90, 1.00]
+
+
+# Choose a demand value using the cumulative
+def pick(values, cdf, r):
+    for i in range(len(values)):
+        if r < cdf[i]:
+            return values[i]
+    return values[-1]
+
+
+class CarDealer:
+    def __init__(self, inventory, showroom):
+        self.inventory = inventory
+        self.showroom = showroom
+        self.shortage_days = 0
+
+    def sell(self, demand):
+        # sell from inventory first
+        from_inv = min(demand, self.inventory)
+        self.inventory = self.inventory - from_inv
+
+        # rest comes from showroom
+        left = demand - from_inv
+        from_show = min(left, self.showroom)
+        self.showroom = self.showroom - from_show
+
+        # what left is a shortage
+        shortage = left - from_show
+        if shortage > 0:
+            self.shortage_days = self.shortage_days + 1
+
+        return from_inv + from_show, shortage
+
+
+# calendar for 10 days
+dealer = CarDealer(3, 4)
+
+print("Day  r     demand  sold  shortage  inventory  showroom")
+for day in range(1, 11):
+    r = random.random()
+    demand = pick(demands, demand_cdf, r)
+    sold, shortage = dealer.sell(demand)
+    print(day, round(r, 2), demand, sold, shortage, dealer.inventory, dealer.showroom)
